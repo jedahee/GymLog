@@ -1,0 +1,332 @@
+import { useMemo, useState } from 'react'
+import {
+  ArrowRight,
+  CalendarPlus,
+  Check,
+  ChevronRight,
+  Clock3,
+  Dumbbell,
+  Flame,
+  Moon,
+  Play,
+  Settings,
+  Sparkles,
+} from 'lucide-react'
+import type { RoutineDay, WorkoutSession } from '../types'
+import { useStore } from '../store'
+import { navigate } from '../lib/router'
+import {
+  addDays,
+  formatDuration,
+  formatLong,
+  formatShort,
+  isoWeekday,
+  todayKey,
+  weekdayLabel,
+} from '../lib/dates'
+import {
+  dayTotalSets,
+  doneSessions,
+  estimatedMinutes,
+  sessionDurationMs,
+  sessionSetsDone,
+  sessionTotalSets,
+  sortSessionsDesc,
+  weekAttendance,
+} from '../lib/stats'
+import { WeekDayCaption, WeekStrip } from '../components/WeekStrip'
+import { StartWorkoutSheet } from '../components/StartWorkoutSheet'
+import { SessionDetailSheet } from '../components/SessionDetailSheet'
+import { ConfirmDialog } from '../components/Sheet'
+
+export function HomeScreen() {
+  const { data, activeSession, startSession, deleteSession } = useStore()
+  const [selectedDate, setSelectedDate] = useState(todayKey())
+  const [startSheet, setStartSheet] = useState(false)
+  const [selectedSession, setSelectedSession] = useState<WorkoutSession | null>(null)
+  const [pendingStart, setPendingStart] = useState<RoutineDay | null>(null)
+
+  const today = todayKey()
+  const attendance = useMemo(() => weekAttendance(data, today), [data, today])
+  const todaysDays = useMemo(
+    () =>
+      [...data.days]
+        .filter((day) => day.weekday === isoWeekday(today))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [data.days, today],
+  )
+  const todaySessions = useMemo(
+    () => sortSessionsDesc(doneSessions(data.sessions).filter((session) => session.date === today)),
+    [data.sessions, today],
+  )
+  const nextSession = useMemo(() => {
+    for (let offset = 1; offset <= 7; offset += 1) {
+      const date = addDays(today, offset)
+      const day = [...data.days]
+        .filter((item) => item.weekday === isoWeekday(date))
+        .sort((a, b) => a.name.localeCompare(b.name))[0]
+      if (day) return { date, day }
+    }
+    return null
+  }, [data.days, today])
+
+  const weekSessions = useMemo(
+    () =>
+      doneSessions(data.sessions).filter((session) => attendance.dates.includes(session.date)),
+    [data.sessions, attendance.dates],
+  )
+  const weekSets = weekSessions.reduce((total, session) => total + sessionSetsDone(session), 0)
+
+  const startToday = (day: RoutineDay) => {
+    if (activeSession) {
+      setPendingStart(day)
+      return
+    }
+    const id = startSession(day.id, today)
+    if (id) navigate(`entrenar/${id}`)
+  }
+
+  const remainingToday = todaysDays.filter(
+    (day) => !todaySessions.some((session) => session.dayId === day.id),
+  )
+  const completedToday = todaysDays.filter((day) =>
+    todaySessions.some((session) => session.dayId === day.id),
+  )
+  const extraSessions = todaySessions.filter(
+    (session) => !todaysDays.some((day) => day.id === session.dayId),
+  )
+
+  return (
+    <div className="screen home-screen">
+      <header className="home-header">
+        <div className="home-brand">
+          <span className="logo-mark">
+            <Dumbbell size={18} strokeWidth={2.5} />
+          </span>
+          <span>Gym Log</span>
+        </div>
+        <button
+          className="icon-btn"
+          onClick={() => navigate('ajustes')}
+          aria-label="Ajustes"
+        >
+          <Settings size={20} />
+        </button>
+      </header>
+
+      <div className="home-greeting">
+        <h1>
+          Hola{data.settings.userName ? `, ${data.settings.userName}` : ''}
+          <span className="wave">👋</span>
+        </h1>
+        <p>{formatLong(today)}</p>
+      </div>
+
+      <section className="week-card">
+        <WeekStrip data={data} selected={selectedDate} onSelect={setSelectedDate} />
+        <WeekDayCaption data={data} date={selectedDate} />
+        <div className="week-mini-stats">
+          <span>
+            <Check size={14} /> {weekSets} series esta semana
+          </span>
+          {attendance.complete && (
+            <span className="complete-badge">
+              <Sparkles size={13} /> Semana completa
+            </span>
+          )}
+        </div>
+      </section>
+
+      {activeSession && (
+        <section className="active-session-card">
+          <div className="active-session-top">
+            <div>
+              <span className="eyebrow">
+                <span className="status-dot" /> En curso
+              </span>
+              <h2>{activeSession.dayName}</h2>
+              <p>
+                {sessionSetsDone(activeSession)}/{sessionTotalSets(activeSession)} series ·{' '}
+                {formatShort(activeSession.date)}
+              </p>
+            </div>
+            <button
+              className="btn btn-primary btn-sm"
+              onClick={() => navigate(`entrenar/${activeSession.id}`)}
+            >
+              Continuar <ArrowRight size={16} />
+            </button>
+          </div>
+          <div className="progress-track small" aria-hidden="true">
+            <span
+              style={{
+                width: `${(sessionSetsDone(activeSession) / Math.max(1, sessionTotalSets(activeSession))) * 100}%`,
+              }}
+            />
+          </div>
+        </section>
+      )}
+
+      <div className="section-heading">
+        <h2>Hoy</h2>
+        <span>{formatShort(today)}</span>
+      </div>
+
+      {remainingToday.length > 0 ? (
+        <div className="today-list">
+          {remainingToday.map((day) => (
+            <section className="today-card" key={day.id}>
+              <div className="today-top">
+                <span className="today-label">
+                  <Flame size={15} /> Hoy toca
+                </span>
+                <span className="today-time">
+                  <Clock3 size={14} /> ≈ {estimatedMinutes(day)} min
+                </span>
+              </div>
+              <h2>{day.name}</h2>
+              <p className="today-meta">
+                {day.exercises.length} ejercicios · {dayTotalSets(day)} series ·{' '}
+                {weekdayLabel(day.weekday)}
+              </p>
+              <div className="exercise-chips">
+                {day.exercises.map((exercise) => (
+                  <span key={exercise.id} className={`chip kind-${exercise.kind}`}>
+                    {exercise.name}
+                  </span>
+                ))}
+              </div>
+              <button className="btn btn-primary btn-wide" onClick={() => startToday(day)}>
+                <Play size={17} fill="currentColor" /> Empezar entrenamiento
+              </button>
+            </section>
+          ))}
+        </div>
+      ) : completedToday.length > 0 ? (
+        <div className="today-list">
+          {completedToday.map((day) => {
+            const session = todaySessions.find((item) => item.dayId === day.id)
+            if (!session) return null
+            return (
+              <button
+                className="done-today-card"
+                key={day.id}
+                onClick={() => setSelectedSession(session)}
+              >
+                <span className="done-today-check">
+                  <Check size={24} strokeWidth={3} />
+                </span>
+                <span className="done-today-text">
+                  <strong>Hoy entrenaste {day.name}</strong>
+                  <span>
+                    {sessionSetsDone(session)}/{sessionTotalSets(session)} series
+                    {sessionDurationMs(session) > 0 &&
+                      ` · ${formatDuration(sessionDurationMs(session))}`}
+                  </span>
+                </span>
+                <ChevronRight size={20} className="muted" />
+              </button>
+            )
+          })}
+          {remainingToday.length === 0 && todaysDays.length > 0 && (
+            <p className="all-done-note">
+              <Check size={14} /> Rutina de hoy completada. Buen trabajo.
+            </p>
+          )}
+        </div>
+      ) : (
+        <section className="rest-card">
+          <span className="rest-icon">
+            <Moon size={24} />
+          </span>
+          <div>
+            <h2>Hoy toca descansar</h2>
+            {nextSession ? (
+              <p>
+                Próximo entrenamiento: <strong>{nextSession.day.name}</strong> ·{' '}
+                {formatShort(nextSession.date)}
+              </p>
+            ) : (
+              <p>No tenés rutinas programadas todavía.</p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {extraSessions.length > 0 && (
+        <div className="today-list">
+          {extraSessions.map((session) => (
+            <button
+              className="done-today-card extra"
+              key={session.id}
+              onClick={() => setSelectedSession(session)}
+            >
+              <span className="done-today-check">
+                <Check size={22} strokeWidth={3} />
+              </span>
+              <span className="done-today-text">
+                <strong>{session.dayName}</strong>
+                <span>
+                  {sessionSetsDone(session)} series · sesión extra de hoy
+                </span>
+              </span>
+              <ChevronRight size={20} className="muted" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="section-heading">
+        <h2>Atajos</h2>
+      </div>
+      <div className="quick-grid">
+        <button className="quick-card" onClick={() => setStartSheet(true)}>
+          <span className="quick-icon">
+            <CalendarPlus size={20} />
+          </span>
+          <span>
+            <strong>Registrar otro día</strong>
+            <span>Cargar una sesión pasada</span>
+          </span>
+        </button>
+        <button className="quick-card" onClick={() => navigate('rutina')}>
+          <span className="quick-icon">
+            <Dumbbell size={20} />
+          </span>
+          <span>
+            <strong>Editar rutina</strong>
+            <span>Ajustar días y ejercicios</span>
+          </span>
+        </button>
+      </div>
+
+      <StartWorkoutSheet open={startSheet} onClose={() => setStartSheet(false)} />
+
+      {selectedSession && (
+        <SessionDetailSheet
+          session={selectedSession}
+          onClose={() => setSelectedSession(null)}
+          onDelete={(id) => {
+            deleteSession(id)
+            setSelectedSession(null)
+          }}
+        />
+      )}
+
+      <ConfirmDialog
+        open={Boolean(pendingStart)}
+        title="Descartar entrenamiento en curso"
+        message={`Hay una sesión sin terminar (${activeSession?.dayName ?? ''}). Si empezás ${pendingStart?.name ?? 'otra rutina'} se van a perder las series marcadas.`}
+        confirmLabel="Descartar y empezar"
+        danger
+        onCancel={() => setPendingStart(null)}
+        onConfirm={() => {
+          if (!pendingStart) return
+          const id = startSession(pendingStart.id, today)
+          setPendingStart(null)
+          if (id) navigate(`entrenar/${id}`)
+        }}
+      />
+    </div>
+  )
+}
