@@ -18,7 +18,14 @@ function AppShell() {
   }, [routeKey])
 
   const showNav = ['home', 'routine', 'history', 'progress'].includes(route.name)
-  const activeTab = route.name === 'home' ? 'inicio' : route.name
+  const activeTab =
+    route.name === 'home'
+      ? 'inicio'
+      : route.name === 'routine'
+        ? 'rutina'
+        : route.name === 'history'
+          ? 'historial'
+          : 'progreso'
 
   return (
     <div className={`app ${route.name === 'session' ? 'app-session' : ''}`}>

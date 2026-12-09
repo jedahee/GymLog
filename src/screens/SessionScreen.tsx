@@ -38,6 +38,7 @@ import {
 } from '../lib/stats'
 import { playRestDoneSound, vibrate } from '../lib/sound'
 import { ConfirmDialog } from '../components/Sheet'
+import { ExerciseIcon } from '../components/ExerciseIcon'
 import { StatTile } from '../components/ui'
 
 interface RestState {
@@ -183,7 +184,7 @@ export function SessionScreen({ id }: { id: string }) {
           <span style={{ width: `${progress}%` }} />
         </div>
         <p className="progress-hint">
-          <Check size={13} /> Tocá el círculo al terminar una serie. El descanso arranca solo.
+          <Check size={13} /> Toca el círculo al terminar una serie. El descanso empieza solo.
         </p>
       </div>
 
@@ -197,12 +198,13 @@ export function SessionScreen({ id }: { id: string }) {
             <section className="exercise-card" key={`${exercise.exerciseId}-${exerciseIndex}`}>
               <header className="exercise-head">
                 <span className="exercise-number">{exerciseIndex + 1}</span>
+                <ExerciseIcon icon={exercise.icon} name={exercise.name} size="md" />
                 <div className="exercise-title">
                   <h2>{exercise.name}</h2>
                   <p>
                     {exercise.targetSets} ×{' '}
                     {exercise.kind === 'weight'
-                      ? `${exercise.targetReps} reps`
+                      ? `${exercise.targetReps} rep.`
                       : `${exercise.targetSeconds} s`}{' '}
                     · <Clock3 size={12} /> {formatClock(exercise.rest)}
                   </p>
@@ -280,7 +282,7 @@ export function SessionScreen({ id }: { id: string }) {
                               })
                             }
                           />
-                          <span>reps</span>
+                          <span>rep.</span>
                         </label>
                       </div>
                     ) : (
@@ -338,7 +340,7 @@ export function SessionScreen({ id }: { id: string }) {
         >
           <Check size={18} /> Finalizar entrenamiento
         </button>
-        {doneSets === 0 && <p className="action-hint">Marcá al menos una serie para cerrar la sesión.</p>}
+        {doneSets === 0 && <p className="action-hint">Marca al menos una serie para cerrar la sesión.</p>}
         <button className="btn btn-ghost" onClick={() => setConfirmDiscard(true)}>
           Descartar sesión
         </button>
@@ -380,7 +382,7 @@ export function SessionScreen({ id }: { id: string }) {
       <ConfirmDialog
         open={confirmFinish}
         title="Finalizar entrenamiento"
-        message={`Vas a cerrar ${session.dayName} con ${doneSets} de ${totalSets} series completadas.`}
+        message={`Vas a terminar ${session.dayName} con ${doneSets} de ${totalSets} series completadas.`}
         confirmLabel="Finalizar"
         onCancel={() => setConfirmFinish(false)}
         onConfirm={() => {
@@ -394,7 +396,7 @@ export function SessionScreen({ id }: { id: string }) {
       <ConfirmDialog
         open={confirmDiscard}
         title="Descartar sesión"
-        message="Se van a perder las series marcadas de este entrenamiento. ¿Continuar?"
+        message="Se perderán las series marcadas de este entrenamiento. ¿Quieres continuar?"
         confirmLabel="Descartar"
         danger
         onCancel={() => setConfirmDiscard(false)}
@@ -473,12 +475,15 @@ function CompletedSession({ session }: { session: WorkoutSession }) {
             const text = performanceText(exercise)
             return (
               <div className="completed-exercise" key={`${exercise.exerciseId}-${index}`}>
-                <div>
-                  <strong>{exercise.name}</strong>
+                <div className="completed-exercise-name">
+                  <ExerciseIcon icon={exercise.icon} name={exercise.name} size="sm" />
                   <span>
-                    {exercise.kind === 'weight'
-                      ? `${exercise.targetSets} × ${exercise.targetReps} reps`
-                      : `${exercise.targetSets} × ${exercise.targetSeconds} s`}
+                    <strong>{exercise.name}</strong>
+                    <span>
+                      {exercise.kind === 'weight'
+                        ? `${exercise.targetSets} × ${exercise.targetReps} repeticiones`
+                        : `${exercise.targetSets} × ${exercise.targetSeconds} s`}
+                    </span>
                   </span>
                 </div>
                 <span className="completed-exercise-value">{text ?? 'Sin series'}</span>

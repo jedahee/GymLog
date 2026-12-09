@@ -13,8 +13,10 @@ import {
 import type { Exercise, RoutineDay } from '../types'
 import { useStore } from '../store'
 import { formatClock, WEEKDAYS } from '../lib/dates'
+import { guessExerciseIcon } from '../lib/exerciseIcons'
 import { uid } from '../lib/id'
 import { dayTotalSets } from '../lib/stats'
+import { ExerciseIcon } from '../components/ExerciseIcon'
 import { ConfirmDialog } from '../components/Sheet'
 import { Segmented, Stepper } from '../components/ui'
 
@@ -48,7 +50,7 @@ export function DayEditor({ day, isNew, exerciseNames, onClose, onSave, onDelete
 
   const save = () => {
     if (!draft.name.trim()) {
-      setError('Poné un nombre para el día.')
+      setError('Escribe un nombre para el día.')
       return
     }
     onSave({
@@ -57,6 +59,7 @@ export function DayEditor({ day, isNew, exerciseNames, onClose, onSave, onDelete
       exercises: draft.exercises.map((exercise) => ({
         ...exercise,
         name: exercise.name.trim(),
+        icon: exercise.icon ?? guessExerciseIcon(exercise.name),
       })),
     })
   }
@@ -101,7 +104,7 @@ export function DayEditor({ day, isNew, exerciseNames, onClose, onSave, onDelete
             <input
               type="text"
               value={draft.name}
-              placeholder="Ej: Empuje, Piernas, Full body"
+              placeholder="Ej.: Pecho y brazos, Piernas, Cuerpo completo"
               onChange={(event) => {
                 setError('')
                 setDraft((current) => ({ ...current, name: event.target.value }))
@@ -128,6 +131,27 @@ export function DayEditor({ day, isNew, exerciseNames, onClose, onSave, onDelete
               ))}
             </div>
           </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(draft.optional)}
+            className={`toggle-row ${draft.optional ? 'active' : ''}`}
+            onClick={() =>
+              setDraft((current) => ({
+                ...current,
+                optional: current.optional ? undefined : true,
+              }))
+            }
+          >
+            <span className="toggle-text">
+              <strong>Plan de vuelta</strong>
+              <span>Opcional · no cuenta para la meta semanal</span>
+            </span>
+            <span className="toggle-switch" aria-hidden="true">
+              <span />
+            </span>
+          </button>
         </section>
 
         <section className="form-section">
@@ -153,13 +177,13 @@ export function DayEditor({ day, isNew, exerciseNames, onClose, onSave, onDelete
                   className="day-exercise-main"
                   onClick={() => setExerciseEditor({ exercise: structuredClone(exercise), index })}
                 >
-                  <span className="day-exercise-number">{index + 1}</span>
+                  <ExerciseIcon icon={exercise.icon} name={exercise.name} size="sm" />
                   <span className="day-exercise-info">
                     <strong>{exercise.name}</strong>
                     <span>
                       {exercise.sets} ×{' '}
                       {exercise.kind === 'weight'
-                        ? `${exercise.reps} reps`
+                        ? `${exercise.reps} rep.`
                         : `${exercise.seconds} seg`}{' '}
                       · <Clock3 size={11} /> {formatClock(exercise.rest)}
                     </span>
@@ -222,7 +246,7 @@ export function DayEditor({ day, isNew, exerciseNames, onClose, onSave, onDelete
         </section>
 
         <p className="routine-footnote">
-          Tocá un ejercicio para cambiar series, repeticiones, segundos o descanso.
+          Selecciona un ejercicio para cambiar las series, las repeticiones, el tiempo o el descanso.
         </p>
 
         {!isNew && (
@@ -265,7 +289,7 @@ export function DayEditor({ day, isNew, exerciseNames, onClose, onSave, onDelete
       <ConfirmDialog
         open={confirmClose}
         title="Descartar cambios"
-        message="Si salís ahora se van a perder los cambios de este día."
+        message="Si sales ahora se perderán los cambios de este día."
         confirmLabel="Descartar"
         danger
         onCancel={() => setConfirmClose(false)}
@@ -323,10 +347,11 @@ function ExerciseEditor({
 
   const save = () => {
     if (!draft.name.trim()) {
-      setError('Poné un nombre para el ejercicio.')
+      setError('Escribe un nombre para el ejercicio.')
       return
     }
-    onSave({ ...draft, name: draft.name.trim() })
+    const name = draft.name.trim()
+    onSave({ ...draft, name, icon: draft.icon ?? guessExerciseIcon(name) })
   }
 
   const restPresets = [60, 90, 120, 150]
@@ -353,7 +378,7 @@ function ExerciseEditor({
             <input
               type="text"
               value={draft.name}
-              placeholder="Ej: Press banca"
+              placeholder="Ej.: Press de pecho tumbado con barra"
               list="exercise-name-options"
               onChange={(event) => {
                 setError('')
@@ -374,7 +399,7 @@ function ExerciseEditor({
               value={draft.kind}
               ariaLabel="Tipo de medición"
               options={[
-                { value: 'weight', label: 'Peso y reps', icon: <Dumbbell size={16} /> },
+                { value: 'weight', label: 'Peso y repeticiones', icon: <Dumbbell size={16} /> },
                 { value: 'time', label: 'Por tiempo', icon: <Timer size={16} /> },
               ]}
               onChange={(kind) =>
@@ -388,8 +413,8 @@ function ExerciseEditor({
             />
             <p className="field-help">
               {draft.kind === 'weight'
-                ? 'Registrás kilos y repeticiones. La app sugiere subir el peso cuando completás todo.'
-                : 'Registrás segundos por serie (planchas, colgados, wall sit...).'}
+                ? 'Anota el peso y las repeticiones. La aplicación te sugerirá subir el peso cuando completes todas las series.'
+                : 'Anota los segundos de cada serie (por ejemplo, al mantener una plancha).'}
             </p>
           </div>
         </section>
@@ -406,7 +431,7 @@ function ExerciseEditor({
             />
             {draft.kind === 'weight' ? (
               <Stepper
-                label="Reps por serie"
+                label="Repeticiones por serie"
                 value={draft.reps}
                 min={1}
                 max={60}
@@ -466,7 +491,7 @@ function ExerciseEditor({
       <ConfirmDialog
         open={confirmClose}
         title="Descartar cambios"
-        message="Si salís ahora se van a perder los cambios de este ejercicio."
+        message="Si sales ahora se perderán los cambios de este ejercicio."
         confirmLabel="Descartar"
         danger
         onCancel={() => setConfirmClose(false)}

@@ -145,7 +145,7 @@ export function getSuggestion(
     if (maxWeight <= 0 || settings.weightIncrement <= 0) return null
     const next = Math.round((maxWeight + settings.weightIncrement) * 100) / 100
     return {
-      label: `Probá ${formatWeight(next)}`,
+      label: `Prueba con ${formatWeight(next)}`,
       weight: String(next),
     }
   }
@@ -155,7 +155,7 @@ export function getSuggestion(
   if (maxSeconds <= 0 || settings.timeIncrement <= 0) return null
   const next = maxSeconds + settings.timeIncrement
   return {
-    label: `Probá ${formatSeconds(next)}`,
+    label: `Prueba con ${formatSeconds(next)}`,
     seconds: String(next),
   }
 }
@@ -171,9 +171,16 @@ export interface WeekAttendance {
 
 export function weekAttendance(data: AppData, anchor: string): WeekAttendance {
   const dates = weekDates(anchor)
-  const done = doneSessions(data.sessions).filter((session) => dates.includes(session.date))
+  const optionalDayIds = new Set(
+    data.days.filter((day) => day.optional).map((day) => day.id),
+  )
+  const done = doneSessions(data.sessions).filter(
+    (session) => dates.includes(session.date) && !optionalDayIds.has(session.dayId),
+  )
   const doneDates = [...new Set(done.map((session) => session.date))]
-  const plannedDays = data.days.filter((day) => dates.some((date) => isoDayOf(date) === day.weekday))
+  const plannedDays = data.days.filter(
+    (day) => !day.optional && dates.some((date) => isoDayOf(date) === day.weekday),
+  )
   return {
     dates,
     doneDates,
@@ -203,6 +210,7 @@ export interface ExerciseEntry {
 export interface ExerciseSummary {
   name: string
   kind: ExerciseKind
+  icon?: string
   entries: ExerciseEntry[]
   lastDate: string | null
   lastText: string | null
@@ -232,7 +240,13 @@ export function weeklyPoints(entries: ExerciseEntry[]) {
 export function summarizeExercises(data: AppData): ExerciseSummary[] {
   const map = new Map<
     string,
-    { name: string; kind: ExerciseKind; entries: ExerciseEntry[]; routineKind?: ExerciseKind }
+    {
+      name: string
+      kind: ExerciseKind
+      icon?: string
+      entries: ExerciseEntry[]
+      routineKind?: ExerciseKind
+    }
   >()
 
   for (const day of data.days) {
@@ -243,6 +257,7 @@ export function summarizeExercises(data: AppData): ExerciseSummary[] {
       map.set(key, {
         name: exercise.name.trim(),
         kind: exercise.kind,
+        icon: current?.icon ?? exercise.icon,
         entries: current?.entries ?? [],
         routineKind: exercise.kind,
       })
@@ -257,10 +272,12 @@ export function summarizeExercises(data: AppData): ExerciseSummary[] {
       const current = map.get(key)
       if (current) {
         current.entries.push({ session, exercise })
+        current.icon = current.icon ?? exercise.icon
       } else {
         map.set(key, {
           name: exercise.name.trim(),
           kind: exercise.kind,
+          icon: exercise.icon,
           entries: [{ session, exercise }],
         })
       }
@@ -284,6 +301,7 @@ export function summarizeExercises(data: AppData): ExerciseSummary[] {
     summaries.push({
       name: item.name,
       kind: item.routineKind ?? item.kind,
+      icon: item.icon,
       entries,
       lastDate: last?.session.date ?? null,
       lastText: last ? performanceText(last.exercise) : null,

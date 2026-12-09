@@ -270,6 +270,101 @@
   color: #d8e0e8;
 }
 
+.comeback-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid rgba(110, 231, 249, 0.16);
+  border-radius: 21px;
+  background:
+    radial-gradient(120% 130% at 0% 0%, rgba(110, 231, 249, 0.09), transparent 55%),
+    var(--surface);
+}
+
+.comeback-intro {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.comeback-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+
+.comeback-intro strong,
+.comeback-intro p {
+  display: block;
+  margin: 0;
+}
+
+.comeback-intro strong {
+  font-size: 13px;
+}
+
+.comeback-intro p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.comeback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.comeback-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(8, 12, 16, 0.36);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.comeback-day:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.comeback-day-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.comeback-day-info strong {
+  font-size: 12.5px;
+}
+
+.comeback-day-info > span {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.comeback-heading > span {
+  color: var(--cyan);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .quick-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -350,6 +445,18 @@
   text-transform: uppercase;
 }
 
+.weekday-badge.optional {
+  border-color: rgba(110, 231, 249, 0.18);
+  background: var(--cyan-soft);
+  color: var(--cyan);
+  font-size: 8px;
+  letter-spacing: 0;
+}
+
+.routine-card.optional {
+  border-color: rgba(110, 231, 249, 0.16);
+}
+
 .routine-card-main {
   display: flex;
   flex: 1;
@@ -404,6 +511,10 @@
   gap: 5px;
   color: var(--muted);
   font-size: 11.5px;
+}
+
+.routine-cue.optional {
+  color: var(--cyan);
 }
 
 .routine-card-actions {

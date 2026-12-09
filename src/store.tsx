@@ -71,6 +71,7 @@ function buildExercises(day: RoutineDay, sessions: WorkoutSession[]): WorkoutExe
       targetReps: exercise.reps,
       targetSeconds: exercise.seconds,
       rest: exercise.rest,
+      icon: exercise.icon,
       sets,
     }
   })

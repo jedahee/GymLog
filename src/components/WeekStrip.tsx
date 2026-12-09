@@ -20,7 +20,7 @@ export function WeekStrip({ data, selected, onSelect }: WeekStripProps) {
       <div className="week-strip">
         {dates.map((date, index) => {
           const weekday = isoWeekday(date)
-          const planned = data.days.some((day) => day.weekday === weekday)
+          const planned = data.days.some((day) => day.weekday === weekday && !day.optional)
           const done = doneSessions(data.sessions).some((session) => session.date === date)
           const today = isToday(date)
           return (
@@ -61,7 +61,7 @@ export function WeekStrip({ data, selected, onSelect }: WeekStripProps) {
 
 export function WeekDayCaption({ data, date }: { data: AppData; date: string }) {
   const weekday = isoWeekday(date)
-  const planned = data.days.filter((day) => day.weekday === weekday)
+  const planned = data.days.filter((day) => day.weekday === weekday && !day.optional)
   const sessions = doneSessions(data.sessions).filter((session) => session.date === date)
   const future = isFuture(date)
 

@@ -104,7 +104,7 @@ export function HistoryScreen() {
         <EmptyState
           icon={<HistoryIcon size={26} />}
           title="Sin entrenamientos aún"
-          text="Cuando termines tu primera sesión va a aparecer acá, con series, volumen y duración."
+          text="Cuando termines tu primera sesión, aparecerá aquí con las series, el volumen y la duración."
           action={
             <button className="btn btn-primary" onClick={() => setStartSheet(true)}>
               <Play size={16} fill="currentColor" /> Registrar entrenamiento

@@ -428,6 +428,73 @@ button {
   background: var(--cyan-soft);
 }
 
+.exercise-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  line-height: 1;
+}
+
+.exercise-icon.size-xs {
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.exercise-icon.size-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.exercise-icon.size-md {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  font-size: 19px;
+}
+
+.exercise-icon.size-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  font-size: 25px;
+}
+
+.exercise-icon-emoji {
+  display: block;
+  line-height: 1;
+}
+
+.exercise-icon.tone-back {
+  background: rgba(110, 231, 249, 0.1);
+}
+
+.exercise-icon.tone-chest {
+  background: rgba(255, 180, 84, 0.1);
+}
+
+.exercise-icon.tone-legs {
+  background: rgba(201, 242, 77, 0.1);
+}
+
+.exercise-icon.tone-arms {
+  background: rgba(193, 157, 255, 0.12);
+}
+
+.exercise-icon.tone-shoulders {
+  background: rgba(255, 126, 158, 0.1);
+}
+
+.exercise-icon.tone-core,
+.exercise-icon.tone-default {
+  background: var(--surface-2);
+}
+
 @keyframes fade {
   from {
     opacity: 0;

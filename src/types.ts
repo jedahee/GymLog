@@ -11,6 +11,8 @@ export interface Exercise {
   seconds: number
   /** Rest between sets, in seconds. */
   rest: number
+  /** Optional icon key for visual identification. */
+  icon?: string
 }
 
 export interface RoutineDay {
@@ -18,6 +20,11 @@ export interface RoutineDay {
   name: string
   /** ISO weekday: 1 = Monday ... 7 = Sunday. */
   weekday: number
+  /**
+   * Optional sessions (for example the plan to get back after a break).
+   * They can be started any day and do not count toward the weekly goal.
+   */
+  optional?: boolean
   exercises: Exercise[]
 }
 
@@ -36,6 +43,7 @@ export interface WorkoutExercise {
   targetReps: number
   targetSeconds: number
   rest: number
+  icon?: string
   sets: SetLog[]
 }
 

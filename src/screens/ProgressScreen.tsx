@@ -1,8 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import {
   ChevronRight,
-  Clock3,
-  Dumbbell,
   TrendingUp,
   Trophy,
 } from 'lucide-react'
@@ -16,6 +14,7 @@ import {
   type ExerciseSummary,
 } from '../lib/stats'
 import { EmptyState, PageHeader } from '../components/ui'
+import { ExerciseIcon } from '../components/ExerciseIcon'
 import { Sheet } from '../components/Sheet'
 
 interface Point {
@@ -68,7 +67,7 @@ function LineChart({ points, kind }: { points: Point[]; kind: ExerciseKind }) {
     return (
       <div className="chart-empty">
         <TrendingUp size={22} />
-        <p>Vas a ver la evolución acá cuando registres este ejercicio.</p>
+        <p>Aquí verás la evolución cuando registres este ejercicio.</p>
       </div>
     )
   }
@@ -166,7 +165,7 @@ export function ProgressScreen() {
         <EmptyState
           icon={<TrendingUp size={26} />}
           title="Todavía no hay ejercicios"
-          text="Creá una rutina y registrá entrenamientos para empezar a ver tu progreso."
+          text="Crea una rutina y registra entrenamientos para empezar a ver tu progreso."
         />
       ) : (
         <>
@@ -187,7 +186,7 @@ export function ProgressScreen() {
 
           {tracked.length === 0 && (
             <p className="progress-hint">
-              <TrendingUp size={14} /> Cuando completes series vas a ver acá tu progresión y tus
+              <TrendingUp size={14} /> Cuando completes series, verás aquí tu progresión y tus
               récords.
             </p>
           )}
@@ -199,9 +198,12 @@ export function ProgressScreen() {
                 className={`progress-row ${summary.entries.length === 0 ? 'no-data' : ''}`}
                 onClick={() => setSelected(summary)}
               >
-                <span className={`progress-row-icon kind-${summary.kind}`}>
-                  {summary.kind === 'weight' ? <Dumbbell size={17} /> : <Clock3 size={17} />}
-                </span>
+                <ExerciseIcon
+                  icon={summary.icon}
+                  name={summary.name}
+                  size="md"
+                  className={`progress-row-icon kind-${summary.kind}`}
+                />
                 <span className="progress-row-main">
                   <span className="progress-row-title">
                     <strong>{summary.name}</strong>

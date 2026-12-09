@@ -8,6 +8,7 @@ import {
   Pencil,
   Play,
   Plus,
+  RotateCcw,
 } from 'lucide-react'
 import type { RoutineDay } from '../types'
 import { useStore } from '../store'
@@ -15,6 +16,7 @@ import { navigate } from '../lib/router'
 import { todayKey, weekdayLabel } from '../lib/dates'
 import { dayTotalSets, estimatedMinutes } from '../lib/stats'
 import { ConfirmDialog } from '../components/Sheet'
+import { ExerciseIcon } from '../components/ExerciseIcon'
 import { EmptyState, PageHeader } from '../components/ui'
 import { DayEditor } from './DayEditor'
 
@@ -24,9 +26,17 @@ export function RoutineScreen() {
   const [pendingStart, setPendingStart] = useState<RoutineDay | null>(null)
 
   const days = useMemo(
-    () => [...data.days].sort((a, b) => a.weekday - b.weekday || a.name.localeCompare(b.name)),
+    () =>
+      [...data.days].sort(
+        (a, b) =>
+          Number(Boolean(a.optional)) - Number(Boolean(b.optional)) ||
+          a.weekday - b.weekday ||
+          a.name.localeCompare(b.name),
+      ),
     [data.days],
   )
+  const mainDayCount = days.filter((day) => !day.optional).length
+  const optionalDayCount = days.filter((day) => day.optional).length
   const exerciseNames = useMemo(
     () => [...new Set(data.days.flatMap((day) => day.exercises.map((exercise) => exercise.name)))],
     [data.days],
@@ -56,7 +66,11 @@ export function RoutineScreen() {
       <PageHeader
         eyebrow="Tu plan"
         title="Rutina"
-        subtitle={`${days.length} ${days.length === 1 ? 'día configurado' : 'días configurados'} · tocá uno para editar`}
+        subtitle={`${mainDayCount} ${mainDayCount === 1 ? 'día fijo' : 'días fijos'}${
+          optionalDayCount > 0
+            ? ` · ${optionalDayCount} ${optionalDayCount === 1 ? 'rutina' : 'rutinas'} opcionales de vuelta`
+            : ''
+        } · selecciona uno para editar`}
         action={
           <button className="btn btn-soft btn-sm" onClick={openNew}>
             <Plus size={16} /> Nuevo
@@ -67,8 +81,8 @@ export function RoutineScreen() {
       {days.length === 0 ? (
         <EmptyState
           icon={<CalendarDays size={26} />}
-          title="Armá tu primera rutina"
-          text="Creá un día, agregá ejercicios y asignale un día de la semana."
+          title="Crea tu primera rutina"
+          text="Añade un día, agrega ejercicios y asígnale un día de la semana."
           action={
             <button className="btn btn-primary" onClick={openNew}>
               <Plus size={17} /> Crear día
@@ -78,10 +92,10 @@ export function RoutineScreen() {
       ) : (
         <div className="routine-list">
           {days.map((day) => (
-            <section className="routine-card" key={day.id}>
+            <section className={`routine-card ${day.optional ? 'optional' : ''}`} key={day.id}>
               <div className="routine-card-head">
-                <span className="weekday-badge">
-                  <span>{weekdayLabel(day.weekday).slice(0, 3)}</span>
+                <span className={`weekday-badge ${day.optional ? 'optional' : ''}`}>
+                  <span>{day.optional ? 'VUELTA' : weekdayLabel(day.weekday).slice(0, 3)}</span>
                 </span>
                 <button className="routine-card-main" onClick={() => setEditor({ day, isNew: false })}>
                   <strong>{day.name}</strong>
@@ -101,15 +115,18 @@ export function RoutineScreen() {
 
               <div className="routine-card-exercises">
                 {day.exercises.length === 0 ? (
-                  <p className="muted">Sin ejercicios todavía. Tocá editar para agregarlos.</p>
+                  <p className="muted">
+                    Todavía no hay ejercicios. Selecciona «Editar» para añadirlos.
+                  </p>
                 ) : (
                   day.exercises.map((exercise) => (
                     <span key={exercise.id} className={`chip kind-${exercise.kind}`}>
+                      <ExerciseIcon icon={exercise.icon} name={exercise.name} size="xs" />
                       {exercise.kind === 'time' && <Clock3 size={11} />}
                       {exercise.name}
                       <em>
                         {exercise.kind === 'weight'
-                          ? `${exercise.sets}×${exercise.reps}`
+                          ? `${exercise.sets}×${exercise.reps} rep.`
                           : `${exercise.sets}×${exercise.seconds}s`}
                       </em>
                     </span>
@@ -118,8 +135,16 @@ export function RoutineScreen() {
               </div>
 
               <div className="routine-card-foot">
-                <span className="routine-cue">
-                  <Flame size={14} /> {weekdayLabel(day.weekday)}
+                <span className={`routine-cue ${day.optional ? 'optional' : ''}`}>
+                  {day.optional ? (
+                    <>
+                      <RotateCcw size={14} /> Regreso · {weekdayLabel(day.weekday)}
+                    </>
+                  ) : (
+                    <>
+                      <Flame size={14} /> {weekdayLabel(day.weekday)}
+                    </>
+                  )}
                 </span>
                 <div className="routine-card-actions">
                   <button
@@ -146,14 +171,15 @@ export function RoutineScreen() {
             </span>
             <span>
               <strong>Agregar otro día</strong>
-              <span>Sumá una rutina a tu semana</span>
+              <span>Añade una rutina a tu semana</span>
             </span>
             <Dumbbell size={20} className="muted" />
           </button>
 
           <p className="routine-footnote">
-            Los cambios en la rutina se aplican a las próximas sesiones. El historial y los récords
-            anteriores se conservan.
+            Los días de vuelta son opcionales: puedes empezar estas rutinas cualquier día y no
+            cuentan para el objetivo semanal. Los cambios se aplican a las próximas sesiones; el
+            historial y los récords anteriores se conservan.
           </p>
         </div>
       )}
@@ -178,7 +204,7 @@ export function RoutineScreen() {
       <ConfirmDialog
         open={Boolean(pendingStart)}
         title="Descartar entrenamiento en curso"
-        message={`Hay una sesión sin terminar (${activeSession?.dayName ?? ''}). Si empezás ${pendingStart?.name ?? 'otra rutina'} se van a perder las series marcadas.`}
+        message={`Hay una sesión sin terminar (${activeSession?.dayName ?? ''}). Si empiezas ${pendingStart?.name ?? 'otra rutina'} se perderán las series marcadas.`}
         confirmLabel="Descartar y empezar"
         danger
         onCancel={() => setPendingStart(null)}

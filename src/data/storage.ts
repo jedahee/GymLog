@@ -67,6 +67,7 @@ function normalizeExercise(raw: Partial<Exercise> | null | undefined, fallbackRe
     reps: clampNumber(raw.reps, 1, 60, 10),
     seconds: clampNumber(raw.seconds, 5, 600, 45),
     rest: clampNumber(raw.rest, 0, 600, fallbackRest),
+    icon: typeof raw.icon === 'string' && raw.icon ? raw.icon : undefined,
   }
 }
 
@@ -79,6 +80,7 @@ function normalizeDay(raw: Partial<RoutineDay> | null | undefined, fallbackRest:
     id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
     name,
     weekday: clampNumber(raw.weekday, 1, 7, 1),
+    optional: raw.optional === true ? true : undefined,
     exercises: rawExercises
       .map((exercise) => normalizeExercise(exercise, fallbackRest))
       .filter((exercise): exercise is Exercise => exercise !== null),
@@ -112,6 +114,7 @@ function normalizeWorkoutExercise(
     targetReps: clampNumber(raw.targetReps, 0, 100, 10),
     targetSeconds: clampNumber(raw.targetSeconds, 0, 3600, 45),
     rest: clampNumber(raw.rest, 0, 600, DEFAULT_SETTINGS.defaultRest),
+    icon: typeof raw.icon === 'string' && raw.icon ? raw.icon : undefined,
     sets: Array.from({ length: setCount }, (_, index) => normalizeSet(rawSets[index])),
   }
 }
@@ -195,7 +198,7 @@ export function saveData(data: AppData): void {
 }
 
 export function backupFileName(): string {
-  return `gym-log-backup-${todayKey()}.json`
+  return `gym-log-copia-${todayKey()}.json`
 }
 
 export function downloadBackup(data: AppData): void {

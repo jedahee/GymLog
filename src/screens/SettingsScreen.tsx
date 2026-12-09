@@ -32,12 +32,14 @@ export function SettingsScreen() {
       const text = await file.text()
       const parsed: unknown = JSON.parse(text)
       if (!isAppData(parsed)) {
-        setError('El archivo no parece un backup válido de Gym Log.')
+        setError('El archivo no parece una copia de seguridad válida de Gym Log.')
         return
       }
       setPendingImport(normalizeData(parsed))
     } catch {
-      setError('No se pudo leer el archivo. Elegí un JSON exportado desde esta app.')
+      setError(
+        'No se pudo leer el archivo. Selecciona un archivo JSON exportado desde esta aplicación.',
+      )
     }
   }
 
@@ -62,7 +64,7 @@ export function SettingsScreen() {
           <input
             type="text"
             value={data.settings.userName}
-            placeholder="Cómo querés que te salude"
+            placeholder="Cómo quieres que te salude"
             onChange={(event) => updateSettings({ userName: event.target.value })}
           />
         </label>
@@ -108,8 +110,8 @@ export function SettingsScreen() {
           />
         </div>
         <p className="settings-note">
-          Con {formatNumber(data.settings.weightIncrement, 1)} kg de subida, si completás todas las
-          series con las reps objetivo, la próxima sesión te va a sugerir ese aumento.
+          Si completas todas las series con las repeticiones previstas, la próxima sesión te
+          sugerirá aumentar {formatNumber(data.settings.weightIncrement, 1)} kg.
         </p>
       </section>
 
@@ -122,18 +124,19 @@ export function SettingsScreen() {
         </div>
         <ul className="help-list">
           <li>
-            <strong>Series precargadas:</strong> cada sesión arranca con el peso, reps o segundos de
-            tu última vez.
+            <strong>Series preparadas:</strong> cada sesión empieza con el peso, las repeticiones o
+            los segundos de la última vez.
           </li>
           <li>
             <strong>Un toque:</strong> al marcar una serie arranca el descanso automáticamente.
           </li>
           <li>
-            <strong>Progresión:</strong> si completás todo el objetivo, aparece la sugerencia de
+            <strong>Progresión:</strong> si completas todo el objetivo, aparece la sugerencia de
             subir peso o tiempo.
           </li>
           <li>
-            <strong>Semana:</strong> el inicio muestra los días planificados y cuántas veces fuiste.
+            <strong>Semana:</strong> el inicio muestra los días previstos y cuántas veces has
+            entrenado.
           </li>
         </ul>
       </section>
@@ -146,16 +149,16 @@ export function SettingsScreen() {
           </span>
         </div>
         <p className="settings-intro">
-          Tus datos viven solo en este navegador. Exportá un backup de vez en cuando para no
-          perderlos.
+          Tus datos se guardan solo en este navegador. Exporta una copia de seguridad de vez en
+          cuando para no perderlos.
         </p>
 
         <div className="data-actions">
           <button className="btn btn-soft" onClick={() => downloadBackup(data)}>
-            <Download size={17} /> Exportar backup
+            <Download size={17} /> Exportar copia
           </button>
           <button className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
-            <Upload size={17} /> Importar backup
+            <Upload size={17} /> Importar copia
           </button>
           <input
             ref={fileRef}
@@ -192,15 +195,15 @@ export function SettingsScreen() {
         <div>
           <strong>Gym Log v1.0</strong>
           <p>
-            Funciona offline una vez cargada. Podés agregarla a la pantalla de inicio desde el menú
-            del navegador.
+            Funciona sin conexión después de cargarla. Puedes añadirla a la pantalla de inicio desde
+            el menú del navegador.
           </p>
         </div>
       </section>
 
       <ConfirmDialog
         open={Boolean(pendingImport)}
-        title="Importar backup"
+        title="Importar copia de seguridad"
         message="Se van a reemplazar todos los datos actuales por los del archivo. ¿Continuar?"
         confirmLabel="Importar"
         danger
@@ -209,7 +212,7 @@ export function SettingsScreen() {
           if (!pendingImport) return
           importData(pendingImport)
           setPendingImport(null)
-          setNotice('Backup importado correctamente.')
+          setNotice('Copia de seguridad importada correctamente.')
           setError('')
         }}
       />

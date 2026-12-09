@@ -9,6 +9,7 @@ import {
   Flame,
   Moon,
   Play,
+  RotateCcw,
   Settings,
   Sparkles,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ import {
 import { WeekDayCaption, WeekStrip } from '../components/WeekStrip'
 import { StartWorkoutSheet } from '../components/StartWorkoutSheet'
 import { SessionDetailSheet } from '../components/SessionDetailSheet'
+import { ExerciseIcon } from '../components/ExerciseIcon'
 import { ConfirmDialog } from '../components/Sheet'
 
 export function HomeScreen() {
@@ -51,9 +53,16 @@ export function HomeScreen() {
   const todaysDays = useMemo(
     () =>
       [...data.days]
-        .filter((day) => day.weekday === isoWeekday(today))
+        .filter((day) => day.weekday === isoWeekday(today) && !day.optional)
         .sort((a, b) => a.name.localeCompare(b.name)),
     [data.days, today],
+  )
+  const optionalDays = useMemo(
+    () =>
+      [...data.days]
+        .filter((day) => day.optional)
+        .sort((a, b) => a.weekday - b.weekday || a.name.localeCompare(b.name)),
+    [data.days],
   )
   const todaySessions = useMemo(
     () => sortSessionsDesc(doneSessions(data.sessions).filter((session) => session.date === today)),
@@ -63,7 +72,7 @@ export function HomeScreen() {
     for (let offset = 1; offset <= 7; offset += 1) {
       const date = addDays(today, offset)
       const day = [...data.days]
-        .filter((item) => item.weekday === isoWeekday(date))
+        .filter((item) => item.weekday === isoWeekday(date) && !item.optional)
         .sort((a, b) => a.name.localeCompare(b.name))[0]
       if (day) return { date, day }
     }
@@ -77,7 +86,7 @@ export function HomeScreen() {
   )
   const weekSets = weekSessions.reduce((total, session) => total + sessionSetsDone(session), 0)
 
-  const startToday = (day: RoutineDay) => {
+  const startRoutine = (day: RoutineDay) => {
     if (activeSession) {
       setPendingStart(day)
       return
@@ -192,11 +201,12 @@ export function HomeScreen() {
               <div className="exercise-chips">
                 {day.exercises.map((exercise) => (
                   <span key={exercise.id} className={`chip kind-${exercise.kind}`}>
+                    <ExerciseIcon icon={exercise.icon} name={exercise.name} size="xs" />
                     {exercise.name}
                   </span>
                 ))}
               </div>
-              <button className="btn btn-primary btn-wide" onClick={() => startToday(day)}>
+              <button className="btn btn-primary btn-wide" onClick={() => startRoutine(day)}>
                 <Play size={17} fill="currentColor" /> Empezar entrenamiento
               </button>
             </section>
@@ -247,7 +257,7 @@ export function HomeScreen() {
                 {formatShort(nextSession.date)}
               </p>
             ) : (
-              <p>No tenés rutinas programadas todavía.</p>
+              <p>No tienes rutinas programadas todavía.</p>
             )}
           </div>
         </section>
@@ -274,6 +284,47 @@ export function HomeScreen() {
             </button>
           ))}
         </div>
+      )}
+
+      {optionalDays.length > 0 && (
+        <>
+          <div className="section-heading comeback-heading">
+            <h2>Plan de vuelta</h2>
+            <span>Opcional</span>
+          </div>
+          <section className="comeback-card">
+            <div className="comeback-intro">
+              <span className="comeback-icon">
+                <RotateCcw size={20} />
+              </span>
+              <div>
+                <strong>Volver a entrenar poco a poco</strong>
+                <p>Rutinas de cuerpo completo, más suaves (3×12). Puedes empezar cualquier día.</p>
+              </div>
+            </div>
+            <div className="comeback-list">
+              {optionalDays.map((day) => (
+                <button
+                  className="comeback-day"
+                  key={day.id}
+                  onClick={() => startRoutine(day)}
+                  disabled={day.exercises.length === 0}
+                >
+                  <span className="comeback-day-info">
+                    <strong>{day.name}</strong>
+                    <span>
+                      {day.exercises.length} ejercicios · {dayTotalSets(day)} series · ≈{' '}
+                      {estimatedMinutes(day)} min
+                    </span>
+                  </span>
+                  <span className="start-play">
+                    <Play size={16} fill="currentColor" />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
       )}
 
       <div className="section-heading">
@@ -316,7 +367,7 @@ export function HomeScreen() {
       <ConfirmDialog
         open={Boolean(pendingStart)}
         title="Descartar entrenamiento en curso"
-        message={`Hay una sesión sin terminar (${activeSession?.dayName ?? ''}). Si empezás ${pendingStart?.name ?? 'otra rutina'} se van a perder las series marcadas.`}
+        message={`Hay una sesión sin terminar (${activeSession?.dayName ?? ''}). Si empiezas ${pendingStart?.name ?? 'otra rutina'} se perderán las series marcadas.`}
         confirmLabel="Descartar y empezar"
         danger
         onCancel={() => setPendingStart(null)}

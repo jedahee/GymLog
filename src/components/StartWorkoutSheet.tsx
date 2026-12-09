@@ -62,14 +62,14 @@ export function StartWorkoutSheet({
         open={open}
         onClose={onClose}
         title={title}
-        subtitle="Elegí la rutina y la fecha. Las series se precargan con tu última sesión."
+        subtitle="Elige la rutina y la fecha. Las series se cargan con los datos de tu última sesión."
       >
         {activeSession && (
           <div className="active-notice">
             <div className="active-notice-text">
               <span className="status-dot" />
               <div>
-                <strong>Tenés un entrenamiento en curso</strong>
+                <strong>Tienes un entrenamiento en curso</strong>
                 <p>
                   {activeSession.dayName} · {formatShort(activeSession.date)}
                 </p>
@@ -112,6 +112,7 @@ export function StartWorkoutSheet({
                 <span className="start-day-main">
                   <strong>{day.name}</strong>
                   <span>
+                    {day.optional && <em className="start-day-optional">Vuelta</em>}
                     {day.exercises.length} ejercicios · {dayTotalSets(day)} series
                     <span className="inline-meta">
                       <Clock3 size={12} /> {estimatedMinutes(day)} min
@@ -135,12 +136,12 @@ export function StartWorkoutSheet({
         {days.length === 0 && (
           <div className="inline-empty">
             <Timer size={22} />
-            <p>Todavía no tenés rutinas. Creá una desde la pestaña Rutina.</p>
+            <p>Todavía no tienes rutinas. Crea una desde la pestaña Rutina.</p>
           </div>
         )}
 
         <p className="sheet-hint">
-          Si ya entrenaste ese día, podés registrar la sesión igual y completar solo lo que
+          Si ya entrenaste ese día, puedes registrar la sesión igualmente y completar solo lo que
           recuerdes.
         </p>
       </Sheet>
@@ -148,7 +149,7 @@ export function StartWorkoutSheet({
       <ConfirmDialog
         open={Boolean(pendingDay)}
         title="Descartar entrenamiento en curso"
-        message={`Se van a perder las series marcadas de ${activeSession?.dayName ?? 'la sesión actual'}. ¿Empezar ${pendingDay?.name ?? 'otra rutina'} igual?`}
+        message={`Se perderán las series marcadas de ${activeSession?.dayName ?? 'la sesión actual'}. ¿Quieres empezar ${pendingDay?.name ?? 'otra rutina'} igualmente?`}
         confirmLabel="Descartar y empezar"
         danger
         onCancel={() => setPendingDay(null)}

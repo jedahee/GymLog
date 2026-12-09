@@ -17,6 +17,7 @@ import {
   sessionVolume,
 } from '../lib/stats'
 import { navigate } from '../lib/router'
+import { ExerciseIcon } from './ExerciseIcon'
 import { ConfirmDialog, Sheet } from './Sheet'
 
 interface SessionDetailSheetProps {
@@ -91,13 +92,16 @@ export function SessionDetailSheet({ session, onClose, onDelete }: SessionDetail
           {session.exercises.map((exercise, exerciseIndex) => (
             <div key={`${exercise.exerciseId}-${exerciseIndex}`} className="detail-exercise">
               <div className="detail-exercise-head">
-                <div>
-                  <strong>{exercise.name}</strong>
+                <div className="detail-exercise-name">
+                  <ExerciseIcon icon={exercise.icon} name={exercise.name} size="sm" />
                   <span>
-                    {exercise.targetSets} series
-                    {exercise.kind === 'weight'
-                      ? ` × ${exercise.targetReps} reps`
-                      : ` × ${exercise.targetSeconds} s`}
+                    <strong>{exercise.name}</strong>
+                    <span>
+                      {exercise.targetSets} series
+                      {exercise.kind === 'weight'
+                        ? ` × ${exercise.targetReps} rep.`
+                        : ` × ${exercise.targetSeconds} s`}
+                    </span>
                   </span>
                 </div>
                 <span className={`kind-badge kind-${exercise.kind}`}>
