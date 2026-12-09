@@ -14,6 +14,56 @@ import { createInitialData, DEFAULT_SETTINGS } from './seed'
 
 const STORAGE_KEY = 'gym-log:v1'
 
+const LEGACY_SEED: Record<
+  string,
+  {
+    name: string
+    weekday: number
+    exercises: Array<{
+      id: string
+      name: string
+      kind: ExerciseKind
+      sets: number
+      target: number
+      rest: number
+    }>
+  }
+> = {
+  'seed-push': {
+    name: 'Empuje',
+    weekday: 1,
+    exercises: [
+      { id: 'seed-bench', name: 'Press banca', kind: 'weight', sets: 4, target: 8, rest: 120 },
+      { id: 'seed-ohp', name: 'Press militar', kind: 'weight', sets: 3, target: 10, rest: 90 },
+      { id: 'seed-lateral', name: 'Elevaciones laterales', kind: 'weight', sets: 3, target: 12, rest: 60 },
+      { id: 'seed-dips', name: 'Fondos en paralelas', kind: 'weight', sets: 3, target: 10, rest: 90 },
+      { id: 'seed-plank', name: 'Plancha', kind: 'time', sets: 3, target: 45, rest: 60 },
+    ],
+  },
+  'seed-pull': {
+    name: 'Tirón',
+    weekday: 3,
+    exercises: [
+      { id: 'seed-row', name: 'Remo con barra', kind: 'weight', sets: 4, target: 8, rest: 120 },
+      { id: 'seed-pulldown', name: 'Jalón al pecho', kind: 'weight', sets: 3, target: 10, rest: 90 },
+      { id: 'seed-curl', name: 'Curl con mancuernas', kind: 'weight', sets: 3, target: 12, rest: 60 },
+      { id: 'seed-facepull', name: 'Face pull', kind: 'weight', sets: 3, target: 15, rest: 60 },
+      { id: 'seed-hang', name: 'Colgado en barra', kind: 'time', sets: 3, target: 30, rest: 60 },
+    ],
+  },
+  'seed-legs': {
+    name: 'Piernas',
+    weekday: 5,
+    exercises: [
+      { id: 'seed-squat', name: 'Sentadilla', kind: 'weight', sets: 4, target: 8, rest: 150 },
+      { id: 'seed-rdl', name: 'Peso muerto rumano', kind: 'weight', sets: 3, target: 10, rest: 120 },
+      { id: 'seed-press', name: 'Prensa de piernas', kind: 'weight', sets: 3, target: 12, rest: 90 },
+      { id: 'seed-calf', name: 'Elevación de gemelos', kind: 'weight', sets: 4, target: 15, rest: 60 },
+      { id: 'seed-wallsit', name: 'Wall sit', kind: 'time', sets: 3, target: 45, rest: 60 },
+    ],
+  },
+}
+
 export function createEmptySettings(): Settings {
   return { ...DEFAULT_SETTINGS }
 }
@@ -171,6 +221,47 @@ export function normalizeData(raw: AppData): AppData {
   }
 }
 
+/** Update only the untouched original sample routines; keep custom days and all logs. */
+export function migrateLegacySeedData(data: AppData): AppData {
+  const legacyIds = Object.keys(LEGACY_SEED)
+  const matchesLegacySeed = legacyIds.every((id) => {
+    const expected = LEGACY_SEED[id]
+    const day = data.days.find((item) => item.id === id)
+    if (
+      !day ||
+      day.name !== expected.name ||
+      day.weekday !== expected.weekday ||
+      day.exercises.length !== expected.exercises.length
+    ) {
+      return false
+    }
+
+    return expected.exercises.every((expectedExercise, index) => {
+      const actual = day.exercises[index]
+      const actualTarget = actual.kind === 'weight' ? actual.reps : actual.seconds
+      return (
+        actual.id === expectedExercise.id &&
+        actual.name === expectedExercise.name &&
+        actual.kind === expectedExercise.kind &&
+        actual.sets === expectedExercise.sets &&
+        actualTarget === expectedExercise.target &&
+        actual.rest === expectedExercise.rest
+      )
+    })
+  })
+
+  if (!matchesLegacySeed) return data
+
+  const legacyIdSet = new Set(legacyIds)
+  const currentSeedDays = createInitialData().days
+  const currentSeedIds = new Set(currentSeedDays.map((day) => day.id))
+  const customDays = data.days.filter(
+    (day) => !legacyIdSet.has(day.id) && !currentSeedIds.has(day.id),
+  )
+
+  return { ...data, days: [...currentSeedDays, ...customDays] }
+}
+
 export function isAppData(value: unknown): value is AppData {
   if (!value || typeof value !== 'object') return false
   const data = value as Partial<AppData>
@@ -183,7 +274,7 @@ export function loadData(): AppData {
     if (!raw) return createInitialData()
     const parsed: unknown = JSON.parse(raw)
     if (!isAppData(parsed)) return createInitialData()
-    return normalizeData(parsed)
+    return migrateLegacySeedData(normalizeData(parsed))
   } catch {
     return createInitialData()
   }
