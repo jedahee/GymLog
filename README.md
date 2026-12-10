@@ -1,96 +1,105 @@
 # Gym Log
 
-Aplicación personal para registrar entrenamientos de gimnasio, diseñada para móvil.
-Rutinas por día, series con peso o por tiempo, descanso automático, progresión e historial.
-Funciona sin backend: todo se guarda en el navegador (`localStorage`).
+Aplicación web personal para planificar rutinas y registrar entrenamientos de gimnasio. Está
+diseñada para móvil, funciona sin servidor y guarda los datos localmente en el navegador.
 
-## Funcionalidades
+[![Despliegue en GitHub Pages](https://github.com/jedahee/GymLog/actions/workflows/deploy.yml/badge.svg)](https://github.com/jedahee/GymLog/actions/workflows/deploy.yml)
 
-- **Rutina semanal configurable**: días con nombre, día de la semana y ejercicios ordenables.
-- **Rutinas de ejemplo**: martes, 5 ejercicios de espalda, 3 de bíceps y 1 de abdominales;
-  miércoles, 5 de pecho, 3 de tríceps y 1 de abdominales; jueves, 7 de piernas (incluidos 2 de
-  gemelos) y 3 de hombros. Las sesiones principales son de 4×12 y las de vuelta de 3×12; todas
-  tienen 90 s de descanso. También incluye dos sesiones opcionales de cuerpo completo, más suaves,
-  para volver a entrenar.
-- **Dos tipos de ejercicio**: peso y repeticiones, o por tiempo (por ejemplo, planchas).
-- **Entrenamiento guiado**: series precargadas con los valores de la última sesión, objetivo por
-  ejercicio y sugerencia de progresión cuando completas el objetivo.
-- **Descanso automático**: al marcar una serie arranca el timer, con opciones de +15 s, saltar y
-  aviso sonoro/vibración al terminar.
-- **Resumen al finalizar**: series, volumen, tiempo, duración y nuevos récords.
-- **Historial**: sesiones agrupadas por mes, detalle de series y registro de entrenamientos pasados.
-- **Progreso**: mejor serie por semana, récord personal y evolución por ejercicio.
-- **Asistencia semanal**: días planificados vs. días entrenados.
-- **Ajustes**: nombre, descanso por defecto, incrementos de peso/tiempo, exportar e importar backup
-  JSON, restablecer datos.
-- **PWA/offline**: manifest y service worker para usar la app sin conexión una vez cargada.
+**URL prevista tras habilitar Pages:** <https://jedahee.github.io/GymLog/>.
 
-## Stack
+## Funciones
 
-- React 18 + TypeScript
-- Vite
-- CSS propio (mobile-first, tema oscuro)
-- `lucide-react` para iconos
+- **Rutinas semanales editables:** crea días, ordénalos y ajusta ejercicios, series, repeticiones y
+  descansos.
+- **Rutina de ejemplo personalizada:**
+  - **Martes:** 5 ejercicios de espalda, 3 de bíceps y 1 de abdominales.
+  - **Miércoles:** 5 de pecho, 3 de tríceps y 1 de abdominales.
+  - **Jueves:** 7 de piernas —incluidos 2 de gemelos— y 3 de hombros.
+  - Los días principales están configurados con **4 series de 12 repeticiones y 90 segundos de
+    descanso**.
+- **Plan opcional para volver a entrenar:** dos rutinas de cuerpo completo, más suaves, con 3 series
+  de 12 repeticiones y 90 segundos de descanso. Se pueden iniciar cualquier día y no aumentan el
+  objetivo de asistencia semanal.
+- **Ayudas visuales:** iconos por ejercicio para reconocerlos con más facilidad.
+- **Entrenamiento guiado:** precarga los últimos valores registrados y sugiere progresar cuando se
+  completa el objetivo.
+- **Temporizador de descanso:** comienza al marcar una serie; permite añadir 15 segundos o saltarlo,
+  con aviso sonoro y vibración cuando termina (según el navegador y el dispositivo).
+- **Historial y progreso:** sesiones, series, volumen, récords y evolución semanal de cada ejercicio.
+- **Asistencia semanal:** compara los entrenamientos con los días fijos de la rutina; los días
+  opcionales de vuelta no cuentan para el objetivo.
+- **PWA:** se puede instalar en la pantalla de inicio y usar sin conexión tras la primera carga.
+- **Copias de seguridad:** exporta o importa rutinas, sesiones y preferencias en formato JSON.
 
-Sin dependencias de servidor ni base de datos.
+## Privacidad y almacenamiento
+
+Gym Log no tiene cuenta, backend ni sincronización en la nube. Las rutinas, los ajustes y el historial
+se guardan en `localStorage` del navegador y del dispositivo en el que se usa la aplicación. Borrar
+los datos del navegador o cambiar de dispositivo puede hacer que dejen de estar disponibles; exporta
+una copia desde **Ajustes → Exportar copia** para conservarlos.
+
+La aplicación puede actualizar las rutinas iniciales antiguas que no se hayan personalizado. La
+migración conserva las sesiones y los días propios; no reemplaza rutinas modificadas.
 
 ## Desarrollo local
 
+Requisitos: Node.js 20 o posterior y npm.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Abre la dirección que muestra Vite (por defecto `http://localhost:5173`).
+Abre la dirección local que muestra Vite, normalmente `http://localhost:5173`.
 
-## Build y preview
+Para validar la compilación de producción y probarla localmente:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-`npm run build` corre TypeScript y genera `dist/`.
+El comando `build` ejecuta TypeScript y genera la aplicación en `dist/`.
 
-## Deploy en GitHub Pages
+## Publicación en GitHub Pages
 
-El repo incluye el workflow `.github/workflows/deploy.yml`, que construye y publica en Pages en cada
-push a `main`.
+El workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) compila y publica el sitio
+cuando hay un push a `main`, o cuando se ejecuta manualmente desde **Actions**.
 
-1. Crea el repositorio en GitHub y sube el proyecto (rama `main`).
-2. En el repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Envía los cambios a `main` o ejecuta el flujo manualmente desde **Actions**.
-4. La app queda en `https://<usuario>.github.io/<repo>/`.
+1. En GitHub, abre **Settings → Pages** y elige **GitHub Actions** como fuente de publicación.
+2. Sube los cambios a la rama `main`.
+3. Espera a que termine el workflow **Deploy to GitHub Pages** en la pestaña **Actions**.
+4. La dirección del sitio será <https://jedahee.github.io/GymLog/>.
 
-`vite.config.ts` usa `base: './'`, así que los assets funcionan tanto en la raíz de un dominio propio
-como en el subpath de un repo de Pages. El ruteo es por hash (`#/rutina`, `#/historial`, etc.), por
-lo que no hace falta configurar rewrites.
+Vite está configurado con `base: './'`, compatible con el subdirectorio del repositorio. La
+navegación usa rutas con hash (`#/rutina`, `#/historial`, etc.), por lo que Pages no necesita reglas
+de reescritura.
 
-## Datos y copias de seguridad
+## Tecnologías
 
-- Los datos se guardan en `localStorage` bajo la clave `gym-log:v1`.
-- **Ajustes → Exportar copia** descarga un JSON con rutinas, sesiones y preferencias.
-- **Ajustes → Importar copia** reemplaza los datos actuales (se valida y normaliza el archivo).
-- El historial guarda una copia de la rutina de cada sesión: editar o borrar un día no altera las
-  sesiones pasadas.
+- React 18 y TypeScript
+- Vite
+- CSS propio, con diseño adaptable y prioridad móvil
+- `lucide-react` para iconos de interfaz
+- GitHub Actions y GitHub Pages para publicación
 
-## Estructura
+No requiere base de datos ni servicios de servidor.
 
-```
+## Estructura del proyecto
+
+```text
 src/
-  components/   piezas de UI (sheets, nav, week strip, inputs)
-  data/         seed de rutinas y capa de storage/localStorage
-  lib/          fechas, estadísticas, router, sonido
-  screens/      Inicio, Rutina, editor de día, Sesión, Historial, Progreso, Ajustes
-  styles/       base, componentes, pantallas y pantalla de entrenamiento
-  store.tsx     estado global y acciones
+  components/   navegación, paneles, hojas y elementos compartidos
+  data/         rutinas de ejemplo y almacenamiento local
+  lib/          fechas, estadísticas, iconos, sonidos y navegación
+  screens/      Inicio, Rutina, Sesión, Historial, Progreso y Ajustes
+  styles/       estilos base, componentes, pantallas y entrenamiento
+  store.tsx     estado y acciones de la aplicación
   types.ts      modelos de datos
-public/         manifest, service worker, icono
-.github/        workflow de deploy a GitHub Pages
+public/         manifiesto, icono y service worker
+.github/        workflow de GitHub Pages
 ```
 
-## Notas
+## Licencia
 
-- Pensada para uso personal y móvil; no está optimizada para SEO.
-- El service worker solo se registra en producción (`npm run build` + deploy).
-- La vibración y el sonido dependen del soporte del navegador.
+Proyecto personal. No se ha añadido una licencia de uso o redistribución.
