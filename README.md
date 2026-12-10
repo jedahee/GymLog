@@ -102,4 +102,10 @@ public/         manifiesto, icono y service worker
 
 ## Licencia
 
-Proyecto personal. No se ha añadido una licencia de uso o redistribución.
+El código de este proyecto se distribuye bajo la licencia
+[PolyForm Noncommercial 1.0.0](LICENSE). Puedes copiarlo, modificarlo y redistribuirlo, siempre que
+lo hagas con fines no comerciales y mantengas el aviso de copyright y una copia de la licencia. No
+se permite vender la aplicación ni usarla comercialmente bajo estos términos. Para otro tipo de uso,
+contacta con el titular de los derechos.
+
+Las dependencias de terceros conservan sus propias licencias.
