@@ -5,7 +5,7 @@ diseñada para móvil, funciona sin servidor y guarda los datos localmente en el
 
 [![Despliegue en GitHub Pages](https://github.com/jedahee/GymLog/actions/workflows/deploy.yml/badge.svg)](https://github.com/jedahee/GymLog/actions/workflows/deploy.yml)
 
-**URL prevista tras habilitar Pages:** <https://jedahee.github.io/GymLog/>.
+**Aplicación publicada:** <https://jedahee.github.io/GymLog/>.
 
 ## Funciones
 
