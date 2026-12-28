@@ -94,9 +94,11 @@ export function StartWorkoutSheet({
           <input
             type="date"
             value={date}
-            max={todayKey()}
-            onChange={(event) => setDate(event.target.value || todayKey())}
+            onChange={(event) => {
+              if (event.target.value) setDate(event.target.value)
+            }}
           />
+          <p className="field-help">Puedes elegir cualquier fecha, incluso un día anterior.</p>
         </label>
 
         <div className="start-day-list">

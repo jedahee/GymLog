@@ -27,6 +27,7 @@ interface StoreValue {
   saveDay: (day: RoutineDay) => void
   deleteDay: (id: string) => void
   startSession: (dayId: string, date?: string) => string | null
+  updateSessionDate: (sessionId: string, date: string) => void
   updateSet: (
     sessionId: string,
     exerciseIndex: number,
@@ -214,6 +215,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const updateSessionDate = useCallback((sessionId: string, date: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return
+    setData((prev) => ({
+      ...prev,
+      sessions: prev.sessions.map((session) =>
+        session.id === sessionId ? { ...session, date } : session,
+      ),
+    }))
+  }, [])
+
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setData((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
   }, [])
@@ -233,6 +244,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       saveDay,
       deleteDay,
       startSession,
+      updateSessionDate,
       updateSet,
       setAllSetValues,
       finishSession,
@@ -248,6 +260,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       saveDay,
       deleteDay,
       startSession,
+      updateSessionDate,
       updateSet,
       setAllSetValues,
       finishSession,

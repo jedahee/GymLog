@@ -408,6 +408,8 @@ button {
   font-size: 9.5px;
   font-weight: 700;
   white-space: nowrap;
+  flex: 0 0 auto;
+  line-height: 1;
 }
 
 .kind-badge.kind-weight,

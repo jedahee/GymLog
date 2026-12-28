@@ -1,12 +1,13 @@
-import { useState } from 'react'
-import { ArrowRight, Check, Trash2, X } from 'lucide-react'
-import type { SetLog, WorkoutSession } from '../types'
+import { useEffect, useState } from 'react'
+import { ArrowRight, CalendarDays, Check, Pencil, Trash2 } from 'lucide-react'
+import type { SetLog } from '../types'
+import { useStore } from '../store'
 import {
   formatClock,
   formatDuration,
+  formatLong,
   formatNumber,
   formatSeconds,
-  formatShort,
   formatWeight,
   toNumber,
 } from '../lib/dates'
@@ -21,7 +22,7 @@ import { ExerciseIcon } from './ExerciseIcon'
 import { ConfirmDialog, Sheet } from './Sheet'
 
 interface SessionDetailSheetProps {
-  session: WorkoutSession
+  sessionId: string
   onClose: () => void
   onDelete: (id: string) => void
 }
@@ -33,12 +34,30 @@ function setLine(kind: 'weight' | 'time', set: SetLog): string {
   return formatSeconds(toNumber(set.seconds))
 }
 
-export function SessionDetailSheet({ session, onClose, onDelete }: SessionDetailSheetProps) {
+export function SessionDetailSheet({ sessionId, onClose, onDelete }: SessionDetailSheetProps) {
+  const { data, updateSessionDate } = useStore()
+  const session = data.sessions.find((item) => item.id === sessionId) ?? null
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [editingDate, setEditingDate] = useState(false)
+  const [dateDraft, setDateDraft] = useState(session?.date ?? '')
+
+  useEffect(() => {
+    if (session) setDateDraft(session.date)
+  }, [session?.date])
+
+  if (!session) return null
+
   const setsDone = sessionSetsDone(session)
   const duration = sessionDurationMs(session)
   const volume = sessionVolume(session)
   const time = sessionTimeSeconds(session)
+
+  const saveDate = () => {
+    if (dateDraft && /^\d{4}-\d{2}-\d{2}$/.test(dateDraft)) {
+      updateSessionDate(session.id, dateDraft)
+    }
+    setEditingDate(false)
+  }
 
   return (
     <>
@@ -46,7 +65,7 @@ export function SessionDetailSheet({ session, onClose, onDelete }: SessionDetail
         open
         onClose={onClose}
         title={session.dayName}
-        subtitle={`${formatShort(session.date)} · ${session.status === 'done' ? 'Completado' : 'En curso'}`}
+        subtitle={`${formatLong(session.date)} · ${session.status === 'done' ? 'Completado' : 'En curso'}`}
         footer={
           <div className="sheet-actions">
             {session.status === 'active' ? (
@@ -67,6 +86,40 @@ export function SessionDetailSheet({ session, onClose, onDelete }: SessionDetail
           </div>
         }
       >
+        <div className="detail-date-row">
+          <div className="detail-date-label">
+            <CalendarDays size={15} />
+            <div>
+              <span>Fecha del entrenamiento</span>
+              <strong>{formatLong(session.date)}</strong>
+            </div>
+          </div>
+          {!editingDate ? (
+            <button className="btn btn-soft btn-sm" onClick={() => setEditingDate(true)}>
+              <Pencil size={14} /> Cambiar
+            </button>
+          ) : null}
+        </div>
+        {editingDate && (
+          <div className="detail-date-edit">
+            <label className="field">
+              <span className="field-label">Nueva fecha</span>
+              <input
+                type="date"
+                value={dateDraft}
+                onChange={(event) => setDateDraft(event.target.value)}
+              />
+            </label>
+            <div className="detail-date-actions">
+              <button className="btn btn-soft btn-sm" onClick={() => { setDateDraft(session.date); setEditingDate(false) }}>
+                Cancelar
+              </button>
+              <button className="btn btn-primary btn-sm" onClick={saveDate} disabled={!dateDraft}>
+                <Check size={14} /> Guardar fecha
+              </button>
+            </div>
+          </div>
+        )}
         <div className="detail-stats">
           <div>
             <span>Duración</span>
@@ -115,10 +168,10 @@ export function SessionDetailSheet({ session, onClose, onDelete }: SessionDetail
                     className={`detail-set ${set.done ? 'is-done' : ''}`}
                     title={set.done ? 'Serie completada' : 'Serie sin completar'}
                   >
-                    <span className="detail-set-index">
-                      {set.done ? <Check size={11} /> : <X size={11} />}
+                    <span className="detail-set-index" aria-hidden="true">
+                      {set.done ? <Check size={12} strokeWidth={2.5} /> : <span className="detail-set-dot" />}
                     </span>
-                    {setLine(exercise.kind, set)}
+                    <span className="detail-set-text">{setLine(exercise.kind, set)}</span>
                   </span>
                 ))}
               </div>
@@ -136,7 +189,7 @@ export function SessionDetailSheet({ session, onClose, onDelete }: SessionDetail
       <ConfirmDialog
         open={confirmDelete}
         title="Eliminar sesión"
-        message={`Se va a eliminar el entrenamiento de ${session.dayName} del ${formatShort(session.date)}. Esta acción no se puede deshacer.`}
+        message={`Se va a eliminar el entrenamiento de ${session.dayName} del ${formatLong(session.date)}. Esta acción no se puede deshacer.`}
         confirmLabel="Eliminar"
         danger
         onCancel={() => setConfirmDelete(false)}

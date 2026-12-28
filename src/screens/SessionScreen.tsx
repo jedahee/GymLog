@@ -89,12 +89,13 @@ function useRestTimer() {
 }
 
 export function SessionScreen({ id }: { id: string }) {
-  const { data, updateSet, setAllSetValues, finishSession, discardSession } = useStore()
+  const { data, updateSet, setAllSetValues, finishSession, discardSession, updateSessionDate } = useStore()
   const session = data.sessions.find((item) => item.id === id) ?? null
   const isActive = session?.status === 'active'
   const [now, setNow] = useState(() => Date.now())
   const [confirmFinish, setConfirmFinish] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [editingDate, setEditingDate] = useState(false)
   const [applied, setApplied] = useState<Set<number>>(new Set())
   const restTimer = useRestTimer()
 
@@ -160,8 +161,26 @@ export function SessionScreen({ id }: { id: string }) {
             <span className="status-dot" /> En curso
           </span>
           <h1>{session.dayName}</h1>
-          <p>
-            {formatLong(session.date)} · <span className="live-time">{formatStopwatch(elapsed / 1000)}</span>
+          <p className="session-date-line">
+            {!editingDate ? (
+              <button className="session-date-btn" onClick={() => setEditingDate(true)} title="Cambiar fecha">
+                {formatLong(session.date)}
+              </button>
+            ) : (
+              <input
+                className="session-date-input"
+                type="date"
+                value={session.date}
+                onChange={(event) => {
+                  if (event.target.value) updateSessionDate(session.id, event.target.value)
+                  setEditingDate(false)
+                }}
+                onBlur={() => setEditingDate(false)}
+                autoFocus
+              />
+            )}
+            <span> · </span>
+            <span className="live-time">{formatStopwatch(elapsed / 1000)}</span>
           </p>
         </div>
         <button

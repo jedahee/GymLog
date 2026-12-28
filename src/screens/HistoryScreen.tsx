@@ -46,7 +46,7 @@ function summaryLine(session: WorkoutSession): string {
 export function HistoryScreen() {
   const { data, activeSession, deleteSession } = useStore()
   const [startSheet, setStartSheet] = useState(false)
-  const [selectedSession, setSelectedSession] = useState<WorkoutSession | null>(null)
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
 
   const sessions = useMemo(() => sortSessionsDesc(doneSessions(data.sessions)), [data.sessions])
   const groups = useMemo(() => {
@@ -126,7 +126,7 @@ export function HistoryScreen() {
                   <button
                     className="history-row"
                     key={session.id}
-                    onClick={() => setSelectedSession(session)}
+                    onClick={() => setSelectedSessionId(session.id)}
                   >
                     <span className="history-date">
                       <strong>{Number(session.date.slice(-2))}</strong>
@@ -176,13 +176,13 @@ export function HistoryScreen() {
         title="Registrar entrenamiento"
       />
 
-      {selectedSession && (
+      {selectedSessionId && (
         <SessionDetailSheet
-          session={selectedSession}
-          onClose={() => setSelectedSession(null)}
+          sessionId={selectedSessionId}
+          onClose={() => setSelectedSessionId(null)}
           onDelete={(id) => {
             deleteSession(id)
-            setSelectedSession(null)
+            setSelectedSessionId(null)
           }}
         />
       )}

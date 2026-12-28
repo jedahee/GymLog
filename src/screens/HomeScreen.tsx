@@ -13,7 +13,7 @@ import {
   Settings,
   Sparkles,
 } from 'lucide-react'
-import type { RoutineDay, WorkoutSession } from '../types'
+import type { RoutineDay } from '../types'
 import { useStore } from '../store'
 import { navigate } from '../lib/router'
 import {
@@ -45,7 +45,7 @@ export function HomeScreen() {
   const { data, activeSession, startSession, deleteSession } = useStore()
   const [selectedDate, setSelectedDate] = useState(todayKey())
   const [startSheet, setStartSheet] = useState(false)
-  const [selectedSession, setSelectedSession] = useState<WorkoutSession | null>(null)
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
   const [pendingStart, setPendingStart] = useState<RoutineDay | null>(null)
 
   const today = todayKey()
@@ -221,7 +221,7 @@ export function HomeScreen() {
               <button
                 className="done-today-card"
                 key={day.id}
-                onClick={() => setSelectedSession(session)}
+                onClick={() => setSelectedSessionId(session.id)}
               >
                 <span className="done-today-check">
                   <Check size={24} strokeWidth={3} />
@@ -269,7 +269,7 @@ export function HomeScreen() {
             <button
               className="done-today-card extra"
               key={session.id}
-              onClick={() => setSelectedSession(session)}
+              onClick={() => setSelectedSessionId(session.id)}
             >
               <span className="done-today-check">
                 <Check size={22} strokeWidth={3} />
@@ -353,13 +353,13 @@ export function HomeScreen() {
 
       <StartWorkoutSheet open={startSheet} onClose={() => setStartSheet(false)} />
 
-      {selectedSession && (
+      {selectedSessionId && (
         <SessionDetailSheet
-          session={selectedSession}
-          onClose={() => setSelectedSession(null)}
+          sessionId={selectedSessionId}
+          onClose={() => setSelectedSessionId(null)}
           onDelete={(id) => {
             deleteSession(id)
-            setSelectedSession(null)
+            setSelectedSessionId(null)
           }}
         />
       )}

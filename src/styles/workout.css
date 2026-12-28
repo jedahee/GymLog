@@ -27,6 +27,35 @@
   font-size: 12.5px;
 }
 
+.session-date-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.2);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.session-date-btn:hover {
+  color: var(--text);
+  text-decoration-color: rgba(201, 242, 77, 0.5);
+}
+
+.session-date-input {
+  width: auto;
+  min-width: 150px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
 .live-time {
   color: var(--accent);
   font-weight: 700;
@@ -654,6 +683,61 @@
   font-style: normal;
 }
 
+.detail-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.detail-date-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.detail-date-label > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.detail-date-label span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.detail-date-label strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.detail-date-edit {
+  margin: -4px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 242, 77, 0.18);
+  border-radius: 14px;
+  background: rgba(201, 242, 77, 0.04);
+}
+
+.detail-date-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .detail-exercises {
   display: flex;
   flex-direction: column;
@@ -714,13 +798,14 @@
 .detail-set {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 6px;
+  gap: 6px;
+  padding: 5px 8px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
+  line-height: 1.2;
 }
 
 .detail-set.is-done {
@@ -730,13 +815,28 @@
 }
 
 .detail-set-index {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
   color: var(--muted-2);
+}
+
+.detail-set-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .detail-set.is-done .detail-set-index {
   color: var(--accent);
+}
+
+.detail-set-text {
+  white-space: nowrap;
 }
 
 .chart-card {
