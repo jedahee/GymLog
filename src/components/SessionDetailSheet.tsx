@@ -146,7 +146,7 @@ export function SessionDetailSheet({ sessionId, onClose, onDelete }: SessionDeta
             <div key={`${exercise.exerciseId}-${exerciseIndex}`} className="detail-exercise">
               <div className="detail-exercise-head">
                 <div className="detail-exercise-name">
-                  <ExerciseIcon icon={exercise.icon} name={exercise.name} size="sm" />
+                  <ExerciseIcon icon={exercise.icon} name={exercise.name} size="md" />
                   <span>
                     <strong>{exercise.name}</strong>
                     <span>

@@ -469,7 +469,9 @@ button {
 
 .exercise-icon-emoji {
   display: block;
+  font-size: inherit;
   line-height: 1;
+  transform: translateY(-0.5px);
 }
 
 .exercise-icon.tone-back {
